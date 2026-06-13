@@ -1,0 +1,24 @@
+name: Build Addon
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create addon zip
+        run: |
+          cd addon
+          zip -r ../betterSongsterr.zip .
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: betterSongsterr
+          path: betterSongsterr.zip

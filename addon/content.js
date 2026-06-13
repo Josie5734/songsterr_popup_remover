@@ -1,6 +1,6 @@
 console.log("Better-Songsterr addon loaded");
 
-//close the youtube blocker popup
+//close the youtube blocker popup (actually just injects css to make it invisible)
 async function closeYTBlockerPopup() {
   const settings = await browser.storage.local.get("YTBlocker"); //get settings state
 
@@ -9,10 +9,13 @@ async function closeYTBlockerPopup() {
     return;
   }
 
-  setTimeout(() => {
-
-    document.querySelector("._2e9mvq_popup.w_eHuW_popupRedesign .w_eHuW_continueLink a")?.click(); //check for popup div, click continue button if it exists
-  }, 200);
+  const style = document.createElement("style"); //create a <style> tag in <head>
+  style.textContent = `
+    .PdDsXq_controlsBlocker, .w_eHuW_modal.w_eHuW_modalRedesign, .idrtTa_controlsBlurOverlay, ._6jiALa_tabBlurOverlay {
+      display: none !important;
+    }
+  `; //set the display property of the popup and all blurring elements to none so they are invisible
+  (document.head || document.documentElement).appendChild(style); //append <style> to page
 }
 
 //delete the banner add
@@ -24,28 +27,23 @@ async function closeBannerAd() {
     return;
   }
 
-
   const banner = document.getElementById("showroom"); //get the entire banner ad section
   if (banner) { //if got it
     banner.style.display = "none";
   }
 } //avoids the popup that tries to offer the subscription
 
-//run all functions
-function runAll() {
-  closeYTBlockerPopup();
-  closeBannerAd();
-}
+
 
 function startup() {
 
   //run on startup for things that are already there
-  runAll();
-
+  closeBannerAd();
+  closeYTBlockerPopup()
 
   //observer for page change 
   const observer = new MutationObserver(() => {
-    runAll();
+    closeBannerAd();
   });
 
   //start observer
